@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Financeiro</title>
+
+    <link rel="stylesheet" href="../../static/financery/financery_dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="/static/js/refresh_token.js"></script>
+</head>
+
+<body>
+
+    <main class="main-content">
+
+        <header class="header-top">
+            <div class="page-title">
+                <h1>Financeiro</h1>
+                <p>Gerencie suas vendas</p>
+            </div>
+
+            <div class="top-bar">
+                <div class="username">
+                    {{ user.username }}
+                </div>
+            </div>
+        </header>
+
+        <!-- KPIs -->
+        <div class="kpi-container">
+            <div class="kpi-card income">
+                <span>Receita</span>
+                <h2>R$ {{ kdi_data.total_income }}</h2>
+            </div>
+
+            <div class="kpi-card expenses">
+                <span>Despesas</span>
+                <h2>R$ {{ kdi_data.total_expenses }}</h2>
+            </div>
+
+            <div class="kpi-card profit">
+                <span>Lucro</span>
+                <h2>R$ {{ kdi_data.total_profit }}</h2>
+            </div>
+
+        </div>
+
+        <!-- CONTROLS -->
+        <section class="controls">
+
+            <button class="primary-btn" id="add-material-btn">
+                ➕ Adicionar venda
+            </button>
+
+            <button class="secondary-btn" id="add-debt-btn">
+                ➕ Adicionar dívida
+            </button>
+
+            <button class="secondary-btn" id="add-receivable-btn">
+                ➕ Adicionar recebível
+
+            </button>
+
+            <div class="add-debt-form floating-form">
+                <input type="text" id="debt_creditor" placeholder="Fornecedor / Credor" required>
+                <input type="number" id="debt_amount" step="0.01" placeholder="Valor" required>
+                <input type="number" id="debt_installments" placeholder="Parcelas" required>
+                <input type="date" id="debt_due_date" placeholder="Data de vencimento" required>
+                <input type="text" id="debt_description" placeholder="Descrição">
+                <button id="save-debt" type="button">Salvar dívida</button>
+            </div>
+
+            <div class="add-receivable-form floating-form">
+                <input type="text" id="receive_client" placeholder="Cliente" required>
+                <input type="number" id="receive_amount" step="0.01" placeholder="Valor" required>
+                <input type="number" id="receive_installments" placeholder="Parcelas" required>
+                <input type="date" id="receive_due_date" placeholder="Data de vencimento" required>
+                <input type="text" id="receive_description" placeholder="Descrição">
+                <button id="save-receivable" type="button">Salvar recebível</button>
+            </div>
+
+            <!-- FORM SOLO FRONTEND (NO POST HTML) -->
+            <div class="add-material-form">
+                <input type="date" name="delivery" id="delivery" required>
+                <input type="text" name="client_name" id="client_name" placeholder="Cliente" required>
+
+                <input type="text" id="carpenter-search" placeholder="Marceneiro" autocomplete="off">
+
+                <input type="hidden" id="carpenter_id">
+
+                <div id="autocomplete-results"></div>
+
+                <input type="text" name="status" id="status" placeholder="Status" required>
+                <input type="number" name="income" id="income" placeholder="Receita" required>
+                <input type="number" name="expenses" id="expenses" placeholder="Despesas" required>
+                <input type="number" name="installments" id="installments" placeholder="Parcelas" required>
+
+                <button id="save-sell" type="button">Salvar</button>
+            </div>
+        </section>
+
+        <!-- TABLE -->
+        <div class="data-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Carpinteiro</th>
+                        <th>Status</th>
+                        <th>Receita</th>
+                        <th>Despesas</th>
+                        <th>Parcelas</th>
+                        <th>Entrega</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sell in sells %}
+                    <tr data-id="{{ sell.id }}">
+                        <td>{{ sell.client_name }}</td>
+                        <td>{{ sell.carpenter_id }}</td>
+                        <td>{{ sell.status }}</td>
+                        <td>{{ sell.income }}</td>
+                        <td>{{ sell.expenses }}</td>
+                        <td>{{ sell.installments }}</td>
+                        <td>{{ sell.delivery }}</td>
+
+                        <td>
+                            <button class="delete-btn" data-id="{{ sell.id }}">🗑️ Excluir</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- PAGINATION -->
+
+            {% set page = page_sells %}
+            {% set total_pages = total_sells_pages %}
+            {% set param = "page_sells" %}
+            {% set extra_params = "page_debts=" ~ page_debts ~ "&page_receivables=" ~ page_receivables %}
+
+            {% include "pagination.html" %}
+        </div>
+
+        <!-- CHARTS -->
+        <section class="charts-row">
+            <article class="chart-card">
+                <h2>Distribuição confirmada</h2>
+                <canvas id="pieChart"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span>Receitas</span>
+                        <strong>R$ {{ chart_data.pie_chart.income.value }}</strong>
+                    </div>
+                    <div class="legend-item">
+                        <span>Despesas</span>
+                        <strong>R$ {{ chart_data.pie_chart.expense.value }}</strong>
+                    </div>
+                    <div class="legend-item">
+                        <span>Lucro</span>
+                        <strong>R$ {{ chart_data.pie_chart.profit.value }}</strong>
+                    </div>
+                </div>
+            </article>
+
+            <article class="chart-card">
+                <h2>Vendas do mês</h2>
+                <canvas id="lineChart"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span>{{ chart_data.line_chart.current_month.month }}</span>
+                        <strong>{{ chart_data.line_chart.current_month.total_sales }} vendas</strong>
+                    </div>
+                    <div class="legend-item">
+                        <span>{{ chart_data.line_chart.previous_month.month }}</span>
+                        <strong>{{ chart_data.line_chart.previous_month.total_sales }} vendas</strong>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- DEUDAS -->
+        <section class="data-sections">
+            <div class="section-header">
+                <h2>Dívidas pendentes</h2>
+            </div>
+
+            <div class="data-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fornecedor</th>
+                            <th>Parcela</th>
+                            <th>Valor</th>
+                            <th>Vencimento</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for debt in pending_debts %}
+                        <tr class="{% if debt.status != 'paid' and debt.due_date < today %}overdue{% endif %}">
+                            <td>{{ debt.creditor_name or debt.supplier_name or "—" }}</td>
+                            <td>{{ debt.installment_number or debt.installments or "—" }}</td>
+                            <td>{{ debt.amount }}</td>
+                            <td>{{ debt.due_date }}</td>
+                            <td>{{ debt.status }}</td>
+                            <td class="actions-row">
+                                <button class="small-btn pay debt-pay-btn" data-id="{{ debt.id }}">Pago</button>
+                                <button class="small-btn edit debt-edit-btn" data-id="{{ debt.id }}">Editar</button>
+                                <button class="small-btn delete debt-delete-btn"
+                                    data-id="{{ debt.id }}">Excluir</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </table>
+
+                {% set page = page_debts %}
+                {% set total_pages = total_debts_pages %}
+                {% set param = "page_debts" %}
+                {% set extra_params = "page_sells=" ~ page_sells ~ "&page_receivables=" ~ page_receivables %}
+
+                {% include "pagination.html" %}
+            </div>
+        </section>
+
+        <!-- RECIBIBLES -->
+        <section class="data-sections">
+            <div class="section-header">
+                <h2>Contas a receber</h2>
+            </div>
+
+            <div class="data-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Parcela</th>
+                            <th>Valor</th>
+                            <th>Vencimento</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for receive in receivables %}
+                        <tr class="{% if receive.status != 'paid' and receive.due_date < today %}overdue{% endif %}">
+                            <td>{{ receive.payer_name }}</td>
+                            <td>{{ receive.numero_cuota_format or "—" }}</td>
+                            <td>{{ receive.amount }}</td>
+                            <td>{{ receive.due_date }}</td>
+                            <td>{{ receive.status }}</td>
+                            <td class="actions-row">
+                                <button class="small-btn pay receive-pay-btn" data-id="{{ receive.id }}">Pago</button>
+                                <button class="small-btn edit receive-edit-btn"
+                                    data-id="{{ receive.id }}">Editar</button>
+                                <button class="small-btn delete receive-delete-btn"
+                                    data-id="{{ receive.id }}">Excluir</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </table>
+
+                {% set page = page_receivables %}
+                {% set total_pages = total_receivables_pages %}
+                {% set param = "page_receivables" %}
+                {% set extra_params = "page_sells=" ~ page_sells ~ "&page_debts=" ~ page_debts %}
+
+                {% include "pagination.html" %}
+            </div>
+        </section>
+
+    </main>
+
+    <script id="dashboard-chart-data" type="application/json">
+    {{ chart_data | tojson | safe }}
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            // =========================
+            // BUTTONS / FORMS
+            // =========================
+
+            const addSellBtn = document.getElementById("add-material-btn");
+            const sellForm = document.querySelector(".add-material-form");
+            const saveSellBtn = document.getElementById("save-sell");
+
+            const addDebtBtn = document.getElementById("add-debt-btn");
+            const debtForm = document.querySelector(".add-debt-form");
+            const saveDebtBtn = document.getElementById("save-debt");
+
+            const addReceivableBtn = document.getElementById("add-receivable-btn");
+            const receivableForm = document.querySelector(".add-receivable-form");
+            const saveReceivableBtn = document.getElementById("save-receivable");
+
+            addSellBtn.addEventListener("click", () => {
+                sellForm.classList.toggle("active");
+            });
+
+            addDebtBtn.addEventListener("click", () => {
+                debtForm.classList.toggle("active");
+            });
+
+            addReceivableBtn.addEventListener("click", () => {
+                receivableForm.classList.toggle("active");
+            });
+
+            // =========================
+            // AUTOCOMPLETE
+            // =========================
+
+            const carpenterSearch = document.getElementById("carpenter-search");
+
+            const carpenterId = document.getElementById("carpenter_id");
+
+            const autocompleteResults = document.getElementById("autocomplete-results");
+
+            let autocompleteTimeout = null;
+
+            if (carpenterSearch) {
+
+                carpenterSearch.addEventListener("input", () => {
+
+                    clearTimeout(autocompleteTimeout);
+
+                    const value = carpenterSearch.value.trim();
+
+                    // IMPORTANTE:
+                    // si el usuario escribe algo nuevo
+                    // borramos el id viejo
+                    carpenterId.value = "";
+
+                    if (value.length < 2) {
+
+                        autocompleteResults.innerHTML = "";
+
+                        return;
+
+                    }
+
+                    autocompleteTimeout = setTimeout(async () => {
+
+                        try {
+
+                            const response = await fetch(
+                                `/financery/users/search?username=${encodeURIComponent(value)}`
+                            );
+
+                            const users = await response.json();
+
+                            autocompleteResults.innerHTML = "";
+
+                            users.forEach(user => {
+
+                                const item = document.createElement("div");
+
+                                item.classList.add("autocomplete-item");
+
+                                // MUESTRA EL NOMBRE
+                                item.textContent = user.name;
+
+                                item.addEventListener("click", () => {
+
+                                    // INPUT VISIBLE
+                                    carpenterSearch.value = user.name;
+
+                                    // INPUT OCULTO
+                                    carpenterId.value = user.id;
+
+                                    autocompleteResults.innerHTML = "";
+
+                                });
+
+                                autocompleteResults.appendChild(item);
+
+                            });
+
+                        } catch (error) {
+
+                            console.error("Erro autocomplete:", error);
+
+                        }
+
+                    }, 250);
+
+                });
+
+            }
+
+            // =========================
+            // SAVE SELL
+            // =========================
+
+            saveSellBtn.addEventListener("click", async () => {
+
+                // VALIDAR SI SELECCIONÓ ALGUIEN
+                if (!carpenterId.value) {
+
+                    alert("Selecione um carpinteiro da lista");
+
+                    return;
+
+                }
+
+                const data = {
+
+                    delivery: document.getElementById("delivery").value,
+
+                    client_name: document.getElementById("client_name").value,
+
+                    // GUARDA EL ID
+                    carpenter_id: parseInt(carpenterId.value),
+
+                    status: document.getElementById("status").value,
+
+                    income: parseFloat(
+                        document.getElementById("income").value
+                    ),
+
+                    expenses: parseFloat(
+                        document.getElementById("expenses").value
+                    ),
+
+                    installments: parseInt(
+                        document.getElementById("installments").value
+                    )
+
+                };
+
+                try {
+
+                    const res = await fetch("/financery/sell", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(data)
+
+                    });
+
+                    if (res.ok) {
+
+                        location.reload();
+
+                    } else {
+
+                        alert(await res.text());
+
+                    }
+
+                } catch (err) {
+
+                    console.error(err);
+
+                }
+
+            });
+
+            // =========================
+            // SAVE DEBT
+            // =========================
+
+            saveDebtBtn.addEventListener("click", async () => {
+
+                const data = {
+
+                    creditor: document.getElementById("debt_creditor").value,
+
+                    amount: parseFloat(
+                        document.getElementById("debt_amount").value
+                    ),
+
+                    number_of_installments: parseInt(
+                        document.getElementById("debt_installments").value
+                    ),
+
+                    due_date: document.getElementById("debt_due_date").value,
+
+                    description: document.getElementById("debt_description").value,
+
+                    status: "pending"
+
+                };
+
+                try {
+
+                    const res = await fetch("/financery/dashboard/debt", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(data)
+
+                    });
+
+                    if (res.ok) {
+
+                        location.reload();
+
+                    } else {
+
+                        alert(await res.text());
+
+                    }
+
+                } catch (err) {
+
+                    console.error(err);
+
+                }
+
+            });
+
+            // =========================
+            // SAVE RECEIVABLE
+            // =========================
+
+            saveReceivableBtn.addEventListener("click", async () => {
+
+                const data = {
+
+                    payer_name: document.getElementById("receive_client").value,
+
+                    amount: parseFloat(
+                        document.getElementById("receive_amount").value
+                    ),
+
+                    due_date: document.getElementById("receive_due_date").value,
+
+                    description: document.getElementById("receive_description").value,
+
+                    payer_id: null,
+
+                    receiver_id: null
+
+                };
+
+                try {
+
+                    const res = await fetch("/financery/dashboard/receivable", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(data)
+
+                    });
+
+                    if (res.ok) {
+
+                        location.reload();
+
+                    } else {
+
+                        alert(await res.text());
+
+                    }
+
+                } catch (err) {
+
+                    console.error(err);
+
+                }
+
+            });
+
+            // =========================
+            // ACTION BUTTONS
+            // =========================
+
+            const bindActions = (
+                selector,
+                endpointBase,
+                method = "POST",
+                reload = true
+            ) => {
+
+                document.querySelectorAll(selector).forEach(btn => {
+
+                    btn.addEventListener("click", async () => {
+
+                        const id = btn.dataset.id;
+
+                        const url = endpointBase.replace(":id", id);
+
+                        const confirmMessage =
+                            btn.textContent.includes("Excluir")
+                                ? "Excluir este registro?"
+                                : "Marcar como pago?";
+
+                        if (!confirm(confirmMessage)) {
+                            return;
+                        }
+
+                        try {
+
+                            const res = await fetch(url, { method });
+
+                            if (res.ok) {
+
+                                if (reload) {
+                                    location.reload();
+                                }
+
+                            } else {
+
+                                alert(await res.text());
+
+                            }
+
+                        } catch (err) {
+
+                            console.error(err);
+
+                        }
+
+                    });
+
+                });
+
+            };
+
+            bindActions(
+                ".debt-pay-btn",
+                "/financery/dashboard/payment/:id/pay"
+            );
+
+            bindActions(
+                ".debt-delete-btn",
+                "/financery/dashboard/payment/:id",
+                "DELETE"
+            );
+
+            bindActions(
+                ".receive-pay-btn",
+                "/financery/dashboard/receivable/:id/pay"
+            );
+
+            bindActions(
+                ".receive-delete-btn",
+                "/financery/dashboard/receivable/:id",
+                "DELETE"
+            );
+
+            // =========================
+            // CHARTS
+            // =========================
+
+            const chartData = JSON.parse(
+                document.getElementById("dashboard-chart-data").textContent
+            );
+
+            const pieCtx = document.getElementById("pieChart");
+
+            const lineCtx = document.getElementById("lineChart");
+
+            // PIE CHART
+
+            if (pieCtx) {
+
+                new Chart(pieCtx, {
+
+                    type: "doughnut",
+
+                    data: {
+
+                        labels: [
+                            "Receitas",
+                            "Despesas",
+                            "Lucro"
+                        ],
+
+                        datasets: [{
+
+                            data: [
+                                chartData.pie_chart.income.value,
+                                chartData.pie_chart.expense.value,
+                                chartData.pie_chart.profit.value
+                            ],
+
+                            backgroundColor: [
+                                "#16a34a",
+                                "#dc2626",
+                                "#2563eb"
+                            ],
+
+                            borderWidth: 0
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                position: "bottom"
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+            // LINE CHART
+
+            if (lineCtx) {
+
+                new Chart(lineCtx, {
+
+                    type: "line",
+
+                    data: {
+
+                        labels: chartData.line_chart.current_month.days,
+
+                        datasets: [
+
+                            {
+
+                                label: chartData.line_chart.current_month.month,
+
+                                data: chartData.line_chart.current_month.sales_count,
+
+                                borderColor: "#1e40af",
+
+                                backgroundColor: "rgba(30,64,175,0.2)",
+
+                                tension: 0.35,
+
+                                fill: true
+
+                            },
+
+                            {
+
+                                label: chartData.line_chart.previous_month.month,
+
+                                data: chartData.line_chart.previous_month.sales_count,
+
+                                borderColor: "#16a34a",
+
+                                backgroundColor: "rgba(22,163,74,0.15)",
+
+                                tension: 0.35,
+
+                                fill: true
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        scales: {
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                title: {
+                                    display: true,
+                                    text: "Quantidade de vendas"
+                                }
+
+                            },
+
+                            x: {
+
+                                title: {
+                                    display: true,
+                                    text: "Dias do mês"
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+        });
+    </script>
+
+    {% include 'notification.html' %}
+    {% include 'aside.html' %}
+    {% include 'loading.html' %}
+
+</body>
+
+</html>

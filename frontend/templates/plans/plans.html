@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plans | ProntoERP System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../static/plans.css?v=9">
+</head>
+
+<body>
+
+    <div class="login-container">
+        <div class="login-header">
+            <h1>Escolha seu plano</h1>
+            <p>Selecione o melhor plano para sua empresa</p>
+        </div>
+
+        <div class="plans-container">
+            <!-- BASIC -->
+            <div class="plan-card" data-plan-id="{{ plan_basic_id }}">
+                <div class="plan-title">Básico</div>
+                <!-- <div class="plan-price">R$ {{ plan_basic_price }} <span>/mês</span></div> -->
+                 <div class="plan-price">R$ 49.99 <span>/mês</span></div>
+                <ul class="plan-features">
+                    <li>✔ Até 3 usuários</li>
+                    <li>✖ Sem resumo financeiro</li>
+                    <li>✖ Sem links públicos</li>
+                    <li>✔ Espaço limitado de estoque</li>
+                </ul>
+                <button type="button" class="btn-login btn-open-modal" 
+                    data-plan-id="{{ plan_basic_id }}" 
+                    data-plan-name="Básico" 
+                    data-plan-price="{{ plan_basic_price }}">
+                    Escolher plano
+                </button>
+            </div>
+
+            <!-- PREMIUM -->
+            <div class="plan-card highlight" data-plan-id='{{ plan_premium_id }}'>
+                <div class="badge">Most Popular</div>
+                <div class="plan-title">Premium</div>
+                <!-- <div class="plan-price">R$ {{ plan_premium_price }} <span>/mês</span></div> -->
+                <div class="plan-price">R$ 99.99 <span>/mês</span></div>
+                <ul class="plan-features">
+                    <li>✔ Até 10 usuários</li>
+                    <li>✔ Resumo financeiro mensal</li>
+                    <li>✔ 2 links públicos / mês</li>
+                    <li>✔ Espaço de estoque maior</li>
+                </ul>
+                <button type="button" class="btn-login btn-open-modal" 
+                    data-plan-id="{{ plan_premium_id }}" 
+                    data-plan-name="Premium" 
+                    data-plan-price="{{ plan_premium_price }}">
+                    Escolher plano
+                </button>
+            </div>
+
+            <!-- ENTERPRISE -->
+            <div class="plan-card" data-plan-id="{{ plan_enterprise_id }}">
+                <div class="plan-title">Enterprise</div>
+                <!-- <div class="plan-price">R$ {{ plan_enterprise_price }} <span>/mês</span></div> -->
+                <div class="plan-price">R$ 129.99 <span>/mês</span></div>
+                <ul class="plan-features">
+                    <li>✔ Até 20 usuários</li>
+                    <li>✔ Resumo financeiro mensal (PDF)</li>
+                    <li>✔ 5 links públicos / mês</li>
+                    <li>✔ Espaço ilimitado de estoque</li>
+                    <li>✔ Suporte prioritário</li>
+                </ul>
+                <button type="button" class="btn-login btn-open-modal" 
+                    data-plan-id="{{ plan_enterprise_id }}" 
+                    data-plan-name="Enterprise" 
+                    data-plan-price="{{ plan_enterprise_price }}">
+                    Escolher plano
+                </button>
+            </div>
+
+            <!-- ANNUAL -->
+            <div class="plan-card highlight" data-plan-id="{{ plan_annual_id }}">
+                <div class="badge">Best Value</div>
+                <div class="plan-title">Enterprise (Anual)</div>
+                <!-- <div class="plan-price">R$ {{ plan_annual_price }} <span>/ano</span></div> -->
+                <div class="plan-price">R$ 1325.99 <span>/mês</span></div>
+                <!-- <p class="discount">
+                    Economize R$ {{ descuento }} por ano!
+                </p> -->
+                <p class="discount">
+                    Economize R$ 233.89 por ano!
+                </p>
+                <ul class="plan-features">
+                    <li>✔ Tudo no Enterprise</li>
+                    <li>✔ Pagamento anual simplificado</li>
+                </ul>
+                <button type="button" class="btn-login btn-open-modal" 
+                    data-plan-id="{{ plan_annual_id }}" 
+                    data-plan-name="Enterprise Anual" 
+                    data-plan-price="{{ plan_annual_price }}">
+                    Escolher plano
+                </button>
+            </div>
+        </div>
+
+        <p class="footer-links">
+            <a href="/">Voltar para a home</a>
+        </p>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-header">
+                <h2>Confirmar Assinatura</h2>
+                <p>Verifique os detalhes da sua conta</p>
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-item">
+                    <span>Plano:</span>
+                    <strong id="modal-plan-name">---</strong>
+                </div>
+                <div class="summary-total">
+                    <span>Total:</span>
+                    <span id="modal-plan-price">R$ 0,00</span>
+                </div>
+            </div>
+
+            <form id="payment-form">
+                <div class="form-group">
+                    <label>E-mail cadastrado</label>
+                    <input type="email" value="{{ userEmail }}" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Nome / Empresa</label>
+                    <input type="text" value="{{ user.name if user.name else '' }}" placeholder="Confirmar nome da empresa" required>
+                </div>
+                
+                <button type="submit" class="btn-confirm">
+                    Ir para o pagamento
+                </button>
+                <p style="text-align: center; font-size: 0.75rem; color: #888; margin-top: 15px;">
+                    Você será redirecionado para o checkout seguro do AbacatePay.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    {% include 'loading.html' %}
+
+    <script>
+        const modal = document.getElementById("paymentModal");
+        const closeModal = document.querySelector(".close-modal");
+        const paymentForm = document.getElementById("payment-form");
+        let selectedPlanId = null;
+
+        // Abrir modal e preencher dados dinâmicos
+        document.querySelectorAll('.btn-open-modal').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const btn = e.currentTarget;
+                selectedPlanId = btn.getAttribute('data-plan-id');
+                const planName = btn.getAttribute('data-plan-name');
+                const planPrice = btn.getAttribute('data-plan-price');
+
+                document.getElementById('modal-plan-name').innerText = planName;
+                document.getElementById('modal-plan-price').innerText = `R$ ${planPrice}`;
+                
+                modal.style.display = "flex";
+            });
+        });
+
+        // Fechar modal
+        closeModal.onclick = () => modal.style.display = "none";
+        window.onclick = (event) => {
+            if (event.target == modal) modal.style.display = "none";
+        }
+
+        // Enviar requisição ao backend (FastAPI)
+        paymentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!selectedPlanId || selectedPlanId === 'None') {
+                alert('Erro: Plano não selecionado corretamente.');
+                return;
+            }
+
+            // Ativar loading overlay
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) loadingOverlay.style.display = 'flex';
+            modal.style.display = "none";
+
+            try {
+                // Chamada para a rota POST /payments/subscribe/{plan_id}
+                const response = await fetch(`/payments/subscribe/${selectedPlanId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erro na resposta do servidor');
+                }
+
+                const result = await response.json();
+
+                // Verifica o retorno {"status": "success", "payment_url": "..."}
+                if (result.status === 'success' && result.payment_url) {
+                    window.location.href = result.payment_url;
+                } else {
+                    alert('Erro ao gerar o link de pagamento. Por favor, tente novamente.');
+                    if (loadingOverlay) loadingOverlay.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Erro na requisição:', error);
+                alert('Erro de conexão com o servidor. Verifique sua internet.');
+                if (loadingOverlay) loadingOverlay.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

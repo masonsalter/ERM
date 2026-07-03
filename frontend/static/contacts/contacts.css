@@ -1,0 +1,507 @@
+/* --- VARIABLES Y CONFIGURACIÓN BASE --- */
+:root {
+    --bg-page: #f2f4f7;
+    --bg-main: #ffffff;
+    --border: #d0d7de;
+    --text-main: #1f2328;
+    --text-muted: #6e7781;
+    --blue: #1e40af;
+    --blue-hover: #1e3a8a;
+    --red: #dc2626;
+    --sidebar-width: 240px;
+    --sidebar-collapsed: 70px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background: var(--bg-page);
+    color: var(--text-main);
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+.sidebar {
+    width: var(--sidebar-width);
+    background: #fff;
+    border-right: 1px solid var(--border);
+    position: fixed;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease;
+    z-index: 1000;
+}
+
+.sidebar.collapsed {
+    width: var(--sidebar-collapsed) !important;
+}
+
+.sidebar-header {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+}
+
+.sidebar.collapsed .sidebar-header {
+    justify-content: center;
+    padding: 0;
+}
+
+.app-icon {
+    font-size: 24px;
+}
+
+.sidebar.collapsed .app-icon {
+    display: none;
+}
+
+.toggle-btn {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--text-muted);
+}
+
+/* =========================
+   NAV
+========================= */
+.sidebar-nav {
+    padding: 10px 12px;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #e7edff;
+    color: var(--blue);
+}
+
+.nav-item .icon {
+    width: 24px;
+    text-align: center;
+}
+
+.sidebar.collapsed .nav-item .label {
+    display: none;
+}
+
+/* =========================
+   FOOTER
+========================= */
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.logout-link {
+    color: var(--red);
+    text-decoration: none;
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
+.main-content {
+    margin-left: var(--sidebar-width);
+    padding: 40px;
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-page);
+    transition: margin-left 0.3s ease;
+}
+
+.sidebar.collapsed + .main-content {
+    margin-left: var(--sidebar-collapsed);
+}
+
+/* =========================
+   PAGE HEADER
+========================= */
+.page-header {
+    position: relative; /* FUNDAMENTAL para que el form se posicione aquí */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+/* =========================
+   ADD CONTACT FORM
+========================= */
+.add-contact-form {
+    position: absolute;
+    top: 100%; /* Justo debajo del header */
+    right: 0;
+    margin-top: 10px; /* Espacio entre el botón y el form */
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    background: var(--bg-main);
+    padding: 16px 18px;
+    border-radius: 8px;
+
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); /* Sombra un poco más visible */
+
+    z-index: 100; /* Asegura que esté por encima de la tabla */
+}
+
+.add-contact-form.hidden {
+    display: none;
+}
+
+.form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.form-row input {
+    min-width: 180px;
+    padding: 8px 2px;
+    font-size: 14px;
+    color: var(--text-main);
+
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+}
+
+.form-row input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-row input:focus {
+    outline: none;
+    border-bottom-color: var(--blue);
+}
+
+.form-row select {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+
+.form-row select:focus {
+    outline: none;
+    border-bottom-color: var(--blue);
+}
+
+.add-contact-form button {
+    padding: 8px 18px;
+
+    background: var(--blue);
+    color: white;
+
+    font-weight: 600;
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.add-contact-form button:hover {
+    background: var(--blue-hover);
+}
+
+/* Estilos generales para botones de acción (opcional si no los tenías) */
+.add-btn {
+    padding: 10px 20px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.add-btn:hover {
+    background: var(--blue-hover);
+}
+
+/* =========================
+   ADD BUTTON
+========================= */
+.add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.add-btn:hover {
+    background: var(--blue-hover);
+}
+
+
+/* =========================
+   FILTER FORM
+========================= */
+.main-content form:not(.add-contact-form) {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.main-content form input,
+.main-content form select {
+    min-width: 220px;
+    padding: 10px 4px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+}
+
+.main-content form button {
+    padding: 10px 22px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* =========================
+   TABLE
+========================= */
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+th {
+    background: #f8fafc;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+tr:hover {
+    background: #f1f5f9;
+}
+
+thead, tbody, tr {
+    width: 100%;
+}
+
+th, td {
+    box-sizing: border-box;
+    text-align: left;
+    padding: 16px;
+    border-bottom: 1px solid var(--border)
+}
+
+@media (max-width: 900px) {
+    body {
+        display: block;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar.collapsed {
+        width: 100% !important;
+    }
+
+    .sidebar-header {
+        height: 58px;
+        padding: 0 16px;
+    }
+
+    .sidebar.collapsed .app-icon,
+    .sidebar.collapsed .nav-item .label {
+        display: inline;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 0 12px 12px;
+    }
+
+    .nav-item {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content,
+    .sidebar.collapsed + .main-content {
+        margin-left: 0;
+        padding: 24px 16px;
+    }
+
+    .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+
+    position: relative;
+}
+
+    .page-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .add-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .form-row,
+    .main-content form:not(.add-contact-form) {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .main-content form input,
+    .main-content form select {
+        min-width: 0;
+        width: 100%;
+        padding: 12px 4px;
+    }
+
+    .main-content form button {
+        min-height: 44px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 520px) {
+    .main-content,
+    .sidebar.collapsed + .main-content {
+        padding: 20px 12px;
+    }
+}
+
+
+.edit-btn,
+.delete-btn,
+.save-btn,
+.cancel-edit {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.edit-btn,
+.save-btn {
+    background: var(--blue);
+}
+
+.delete-btn,
+.cancel-edit {
+    background: var(--red);
+}
+
+.edit-btn:hover,
+.save-btn:hover {
+    filter: brightness(0.95);
+}
+
+.delete-btn:hover,
+.cancel-edit:hover {
+    filter: brightness(0.95);
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+tr[data-editing="true"] {
+    background: #eff6ff;
+}
+
+tr[data-editing="true"] td {
+    vertical-align: middle;
+}
+
+.edit-name,
+.edit-email,
+.edit-phone,
+.edit-type {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    color: var(--text-main);
+    transition: all 0.2s ease;
+}
+
+.edit-name:focus,
+.edit-email:focus,
+.edit-phone:focus,
+.edit-type:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+}

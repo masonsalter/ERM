@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projetos</title>
+    <link rel="stylesheet" href="../../static/projects/projects_dashboard.css?v=projects-swipe-1">
+    <style>
+        
+    </style>
+</head>
+
+<body>
+
+    <main class="main-content">
+
+        <header class="header-top">
+            <div class="page-title">
+                <h1>Projetos</h1>
+                <p>Controle seus projetos e compartilhe</p>
+            </div>
+
+            <div class="top-bar">
+                <div class="username">
+                    {{ user.username }}
+                </div>
+            </div>
+        </header>
+
+        <section class="controls">
+
+            <form class="search-form" method="get" action="/projects/dashboard">
+                <input type="text" name="search" placeholder="Pesquisar projetos"
+                    value="{{ request.query_params.get('search', '') }}">
+                <button type="submit">🔍</button>
+            </form>
+
+            <a href="/projects/add" class="primary-btn" id="add-material-btn">➕ Adicionar projeto</a>
+
+
+
+        </section>
+
+        <!-- ===================== CARDS ===================== -->
+        <section class="cards-container">
+
+            {% for project in items %}
+            <a href="/projects/{{ project.id }}" class="card">
+
+                {% if project.photos and project.photos|length > 0 %}
+
+                <div class="card-image-container card-gallery">
+                    {% for photo in project.photos %}
+                    <img class="card-image" src="{{ photo }}" alt="{{ project.name }}">
+                    {% endfor %}
+                </div>
+
+                {% else %}
+
+                <div class="card-image-container card-image-placeholder">Sem imagem</div>
+
+                {% endif %}
+
+                <div class="card-header">
+
+                    <h3 class="card-title">{{ project.name }}</h3>
+
+                    <p class="card-owner">{{ project.client_name }}</p>
+
+                </div>
+
+                <span class="card-desc">Carpinteiro: {{ project.carpenter.fullname }}</span>
+
+                <div class="card-info">
+                    Entrega: {{ project.delivery }}
+                </div>
+
+            </a>
+            {% endfor %}
+
+            {% set page = page %}
+            {% set total_pages = total_pages %}
+            {% set param = param %}
+
+            {% include "pagination.html" %}
+
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            // DELETE
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+
+                    const card = btn.closest('.card');
+                    const itemName = card.querySelector('.card-title').innerText.trim();
+
+                    if (!confirm(`Excluir "${itemName}"?`)) return;
+
+                    const response = await fetch(`/inv/delete/${encodeURIComponent(itemName)}`, {
+                        method: 'POST'
+                    });
+
+                    if (response.ok) location.reload();
+                    else alert("Erro ao excluir");
+                });
+            });
+
+            // EDIT
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+
+                    const card = btn.closest('.card');
+
+                    const originalName = card.querySelector('.card-title').innerText.trim();
+                    const originalDesc = card.querySelector('.card-desc').innerText.trim();
+                    const originalQty = card.querySelector('.stock strong').innerText.trim();
+                    const originalDate = card.querySelector('.date').innerText.trim();
+
+                    card.innerHTML = `
+                <div class="card-header">
+                    <input type="text" id="edit-name" value="${originalName}">
+                </div>
+
+                <input type="text" id="edit-desc" value="${originalDesc}">
+                <input type="number" id="edit-qty" value="${originalQty}">
+
+                <div class="card-actions">
+                    <button class="save-btn">💾 Salvar</button>
+                    <button class="cancel-edit">❌ Cancelar</button>
+                </div>
+
+                <div class="date">${originalDate}</div>
+            `;
+
+                    card.querySelector('.save-btn').addEventListener('click', async () => {
+
+                        const params = new URLSearchParams();
+                        params.append('item_name_new', document.getElementById('edit-name').value);
+                        params.append('description', document.getElementById('edit-desc').value);
+                        params.append('quantity', document.getElementById('edit-qty').value);
+
+                        const response = await fetch(`/inv/edit/${encodeURIComponent(originalName)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: params
+                        });
+
+                        if (response.ok) location.reload();
+                        else alert("Não foi possível atualizar");
+                    });
+
+                    card.querySelector('.cancel-edit').addEventListener('click', () => location.reload());
+                });
+            });
+
+        });
+    </script>
+
+    {% include 'notification.html' %}
+    {% include 'aside.html' %}
+    {% include 'loading.html' %}
+    
+</body>
+
+</html>
